@@ -1,2 +1,0 @@
-src/components/ConfettiCursor.tsx(9,22): error TS6133: 'viewport' is declared but its value is never read.
-src/components/ConfettiCursor.tsx(28,15): error TS6133: 'state' is declared but its value is never read.
