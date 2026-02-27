@@ -1,0 +1,16 @@
+.gitignore
+index.html
+package-lock.json
+package.json
+public/logo1.png
+public/logo2.png
+src/App.tsx
+src/components/ConfettiCursor.tsx
+src/components/LogoParticles.tsx
+src/components/Scene.tsx
+src/index.css
+src/main.tsx
+src/vite-env.d.ts
+tsconfig.json
+tsconfig.node.json
+vite.config.ts

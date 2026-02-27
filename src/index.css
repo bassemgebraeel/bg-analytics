@@ -1,23 +1,25 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 :root {
-  --color-bg-primary: #1A234B;
-  --color-bg-gradient: #005A9C;
-  --color-teal: #00B2A9;
-  --color-gold: #FAA002;
-  --color-text: #FFFFFF;
+  --color-bg-deep: #050A1A;
+  --color-bg-accent: #0A1629;
+  --color-cyan: #00F2FF;
+  --color-gold: #FFD700;
+  --color-magenta: #FF00FF;
+  --color-text: #E0E6F0;
+  --glow-cyan: 0 0 15px rgba(0, 242, 255, 0.4);
+  --glow-gold: 0 0 15px rgba(255, 215, 0, 0.4);
 }
 
-body, html {
+body,
+html {
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
   font-family: 'Inter', sans-serif;
   color: var(--color-text);
-  background: radial-gradient(circle at center, var(--color-bg-gradient) 0%, var(--color-bg-primary) 100%);
-  background-attachment: fixed;
+  background: var(--color-bg-deep);
   overflow-x: hidden;
+  user-select: none;
 }
 
 #root {
@@ -32,4 +34,53 @@ body, html {
 
 canvas {
   touch-action: none;
+}
+
+.futuristic-btn {
+  background: rgba(0, 242, 255, 0.05);
+  border: 1px solid rgba(0, 242, 255, 0.2);
+  color: var(--color-cyan);
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.futuristic-btn:hover {
+  background: rgba(0, 242, 255, 0.1);
+  border-color: var(--color-cyan);
+  box-shadow: var(--glow-cyan);
+  transform: translateY(-2px);
+}
+
+.futuristic-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300%;
+  height: 300%;
+  background: radial-gradient(circle, rgba(0, 242, 255, 0.2) 0%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.5s ease-out;
+  pointer-events: none;
+}
+
+.futuristic-btn:active::after {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-transform: uppercase;
+  letter-spacing: 4px;
 }

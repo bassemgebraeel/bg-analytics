@@ -2,89 +2,76 @@ import * as THREE from 'three';
 import { useRef, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 
-const CONFETTI_COUNT = 150;
+const TRAIL_COUNT = 300; // More particles for a fluid trail
 
 export function ConfettiCursor() {
     const meshRef = useRef<THREE.InstancedMesh>(null);
     const { pointer, camera } = useThree();
 
     const particles = useMemo(() => {
-        return Array.from({ length: CONFETTI_COUNT }).map(() => ({
-            position: new THREE.Vector3(1000, 1000, 0), // hide initially
+        return Array.from({ length: TRAIL_COUNT }).map(() => ({
+            position: new THREE.Vector3(1000, 1000, 0),
             velocity: new THREE.Vector3(),
-            color: new THREE.Color(),
             life: 0,
-            maxLife: Math.random() * 0.5 + 0.3 // 0.3 to 0.8 second
+            maxLife: Math.random() * 1.5 + 0.5,
+            scale: Math.random() * 0.05 + 0.02
         }));
     }, []);
 
-    const colors = ['#00B2A9', '#FAA002', '#FFFFFF', '#005A9C'];
     const dummy = useMemo(() => new THREE.Object3D(), []);
-
-    // We need to store previous pointer to calculate velocity
     const prevPointer = useRef(new THREE.Vector2());
     const particleIdx = useRef(0);
+    const colors = ['#00F2FF', '#FFD700', '#FF00FF', '#FFFFFF'];
 
     useFrame((_state, delta) => {
         if (!meshRef.current) return;
 
-        // Un-project pointer coordinate to world coordinate
+        // Map mouse screen to world
         const vec = new THREE.Vector3(pointer.x, pointer.y, 0.5);
         vec.unproject(camera);
-        // Calculate point on z=0 plane
         const dir = vec.sub(camera.position).normalize();
         const distance = -camera.position.z / dir.z;
         const pos = camera.position.clone().add(dir.multiplyScalar(distance));
 
-        // Spawn particles if pointer moved significantly
-        const pointerDist = prevPointer.current.distanceTo(pointer);
-        if (pointerDist > 0.01) {
-            // Spawn 2 particles
-            for (let i = 0; i < 3; i++) {
+        // Spawn particles based on time or movement
+        if (prevPointer.current.distanceTo(pointer) > 0.005) {
+            for (let i = 0; i < 4; i++) {
                 const idx = particleIdx.current;
                 const p = particles[idx];
 
-                // Spawn slightly around cursor
                 p.position.set(
-                    pos.x + (Math.random() - 0.5) * 0.2,
-                    pos.y + (Math.random() - 0.5) * 0.2,
-                    pos.z + (Math.random() - 0.5) * 0.2
+                    pos.x + (Math.random() - 0.5) * 0.1,
+                    pos.y + (Math.random() - 0.5) * 0.1,
+                    pos.z
                 );
 
-                // Give it some pop velocity away from movement
-                const moveDistX = pointer.x - prevPointer.current.x;
-                const moveDistY = pointer.y - prevPointer.current.y;
-
                 p.velocity.set(
-                    -moveDistX * 10 + (Math.random() - 0.5) * 2,
-                    -moveDistY * 10 + (Math.random() - 0.5) * 2 + 1, // slight upward bump
-                    (Math.random() - 0.5) * 2
+                    (pointer.x - prevPointer.current.x) * 5 + (Math.random() - 0.5) * 0.5,
+                    (pointer.y - prevPointer.current.y) * 5 + (Math.random() - 0.5) * 0.5,
+                    (Math.random() - 0.5) * 0.5
                 );
 
                 p.life = p.maxLife;
-                p.color.set(colors[Math.floor(Math.random() * colors.length)]);
-                meshRef.current.setColorAt(idx, p.color);
+                const color = new THREE.Color(colors[Math.floor(Math.random() * colors.length)]);
+                meshRef.current.setColorAt(idx, color);
 
-                particleIdx.current = (idx + 1) % CONFETTI_COUNT;
+                particleIdx.current = (idx + 1) % TRAIL_COUNT;
             }
         }
 
         prevPointer.current.copy(pointer);
 
-        for (let i = 0; i < CONFETTI_COUNT; i++) {
+        for (let i = 0; i < TRAIL_COUNT; i++) {
             const p = particles[i];
-
             if (p.life > 0) {
                 p.life -= delta;
-                p.velocity.y -= delta * 5; // gravity
                 p.position.addScaledVector(p.velocity, delta);
+                p.velocity.multiplyScalar(0.98); // Drag
 
-                // Scale fades out
-                const scale = Math.max(0, p.life / p.maxLife);
+                const alpha = p.life / p.maxLife;
                 dummy.position.copy(p.position);
-                dummy.rotation.x += delta * 15 * Math.random();
-                dummy.rotation.y += delta * 15 * Math.random();
-                dummy.scale.set(scale, scale, scale);
+                dummy.scale.setScalar(p.scale * alpha);
+                dummy.rotation.x += delta * 2;
                 dummy.updateMatrix();
                 meshRef.current.setMatrixAt(i, dummy.matrix);
             } else {
@@ -99,9 +86,9 @@ export function ConfettiCursor() {
     });
 
     return (
-        <instancedMesh ref={meshRef} args={[undefined, undefined, CONFETTI_COUNT]}>
-            <planeGeometry args={[0.08, 0.08]} />
-            <meshBasicMaterial side={THREE.DoubleSide} transparent opacity={0.8} />
+        <instancedMesh ref={meshRef} args={[undefined, undefined, TRAIL_COUNT]}>
+            <circleGeometry args={[1, 6]} />
+            <meshBasicMaterial transparent />
         </instancedMesh>
     );
 }
